@@ -2,7 +2,7 @@
 
 API para receber pagamentos em criptoativos, acompanhar confirmações, calcular valores equivalentes em moeda fiduciária e registrar liquidações.
 
-> **Estado do projeto:** Fase 0 — scaffold e documentação inicial. As funcionalidades de negócio ainda não foram implementadas.
+> **Estado do projeto:** Fase 1 — fundamentos arquiteturais. As funcionalidades de negócio ainda não foram implementadas.
 
 ## Visão do produto
 
@@ -30,14 +30,7 @@ O primeiro fluxo de referência considera uma cobrança em BRL e pagamento em BT
 
 ## Arquitetura
 
-O projeto começa como um **monólito modular**, sem distribuir componentes em microserviços prematuramente.
-
-- **Onion Architecture e Clean Architecture:** regras de negócio independentes de frameworks e detalhes de infraestrutura; dependências apontam para o domínio.
-- **DDD:** modelagem baseada nos conceitos e invariantes do negócio, com linguagem ubíqua consistente.
-- **Ports and Adapters (Hexagonal):** integrações de cotação e blockchain isoladas atrás de portas, com adaptadores simulados para testes.
-- **SOLID e Clean Code:** responsabilidades coesas, nomes explícitos e abstrações justificadas pelas necessidades do domínio.
-
-Os limites entre módulos serão definidos conforme os fluxos e invariantes forem implementados. A arquitetura deve facilitar testes e permitir evolução futura sem assumir desde já uma distribuição em serviços.
+O projeto começa como um **monólito modular**, sem distribuir componentes em microserviços prematuramente. Onion Architecture, Clean Architecture, DDD e Ports and Adapters orientam a organização: regras de negócio independentes de frameworks, limites explícitos entre módulos e integrações externas substituíveis. Os detalhes de dependências, responsabilidades, erros e testes estão em [Fundamentos arquiteturais](docs/architecture.md).
 
 ## Tecnologias e pré-requisitos
 
@@ -63,6 +56,6 @@ No Windows, use `mvnw.cmd` no lugar de `./mvnw`.
 
 ## Estado atual
 
-O scaffold contém a aplicação Spring Boot, configuração mínima, dependências web, validação e Actuator, além do teste inicial de carregamento do contexto. Ainda não há endpoints de negócio, modelo de domínio, persistência ou integrações de cotação e blockchain.
+O scaffold contém a aplicação Spring Boot, configuração mínima, dependências web, validação e Actuator, além dos testes iniciais de contexto e das regras arquiteturais. Ainda não há endpoints de negócio, modelo de domínio, persistência ou integrações de cotação e blockchain.
 
 Consulte o [ROADMAP](ROADMAP.md) para acompanhar as fases e decisões de evolução.
