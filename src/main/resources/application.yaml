@@ -1,3 +1,10 @@
 spring:
   application:
     name: crypto-settlement
+  mvc:
+    problemdetails:
+      enabled: true
+
+crypto-settlement:
+  simulation:
+    btc-brl-rate: ${CRYPTO_SETTLEMENT_SIMULATED_BTC_BRL_RATE:350000.00}
