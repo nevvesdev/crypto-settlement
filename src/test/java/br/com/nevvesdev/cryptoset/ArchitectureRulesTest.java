@@ -32,4 +32,15 @@ class ArchitectureRulesTest {
 					.that().resideInAPackage("..application..")
 					.should().dependOnClassesThat().resideInAPackage("..adapter..")
 					.allowEmptyShould(true);
+
+	@ArchTest
+	static final ArchRule applicationMustNotDependOnFrameworks =
+			noClasses()
+					.that().resideInAPackage("..application..")
+					.should().dependOnClassesThat().resideInAnyPackage(
+							"org.springframework..",
+							"jakarta.persistence..",
+							"jakarta.validation.."
+					)
+					.allowEmptyShould(true);
 }
