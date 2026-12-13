@@ -8,3 +8,6 @@ spring:
 crypto-settlement:
   simulation:
     btc-brl-rate: ${CRYPTO_SETTLEMENT_SIMULATED_BTC_BRL_RATE:350000.00}
+    transactions-enabled: ${CRYPTO_SETTLEMENT_SIMULATION_TRANSACTIONS_ENABLED:false}
+  monitoring:
+    required-confirmations: ${CRYPTO_SETTLEMENT_MONITORING_REQUIRED_CONFIRMATIONS:3}

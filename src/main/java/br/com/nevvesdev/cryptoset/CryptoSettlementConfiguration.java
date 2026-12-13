@@ -1,8 +1,16 @@
 package br.com.nevvesdev.cryptoset;
 
 import br.com.nevvesdev.cryptoset.payment.application.CreatePaymentRequestService;
+import br.com.nevvesdev.cryptoset.payment.application.GetPaymentMonitoringService;
+import br.com.nevvesdev.cryptoset.payment.application.RegisterSimulatedTransactionService;
+import br.com.nevvesdev.cryptoset.payment.application.UpdateSimulatedConfirmationsService;
 import br.com.nevvesdev.cryptoset.payment.application.port.in.CreatePaymentRequestUseCase;
+import br.com.nevvesdev.cryptoset.payment.application.port.in.GetPaymentMonitoringUseCase;
+import br.com.nevvesdev.cryptoset.payment.application.port.in.RegisterSimulatedTransactionUseCase;
+import br.com.nevvesdev.cryptoset.payment.application.port.in.UpdateSimulatedConfirmationsUseCase;
 import br.com.nevvesdev.cryptoset.payment.application.port.out.ExchangeRateProvider;
+import br.com.nevvesdev.cryptoset.payment.application.port.out.PaymentMonitoringRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -19,8 +27,34 @@ public class CryptoSettlementConfiguration {
 	@Bean
 	public CreatePaymentRequestUseCase createPaymentRequestUseCase(
 			ExchangeRateProvider exchangeRateProvider,
-			Clock clock
+			PaymentMonitoringRepository paymentMonitoringRepository,
+			Clock clock,
+			@Value("${crypto-settlement.monitoring.required-confirmations:3}") int requiredConfirmations
 	) {
-		return new CreatePaymentRequestService(exchangeRateProvider, clock);
+		return new CreatePaymentRequestService(
+				exchangeRateProvider,
+				paymentMonitoringRepository,
+				clock,
+				requiredConfirmations
+		);
+	}
+
+	@Bean
+	public GetPaymentMonitoringUseCase getPaymentMonitoringUseCase(PaymentMonitoringRepository repository) {
+		return new GetPaymentMonitoringService(repository);
+	}
+
+	@Bean
+	public RegisterSimulatedTransactionUseCase registerSimulatedTransactionUseCase(
+			PaymentMonitoringRepository repository
+	) {
+		return new RegisterSimulatedTransactionService(repository);
+	}
+
+	@Bean
+	public UpdateSimulatedConfirmationsUseCase updateSimulatedConfirmationsUseCase(
+			PaymentMonitoringRepository repository
+	) {
+		return new UpdateSimulatedConfirmationsService(repository);
 	}
 }
