@@ -32,6 +32,6 @@ Uma fase só deve ser considerada concluída quando:
 - a documentação e o estado registrado neste roadmap refletirem o comportamento entregue;
 - não houver dependência de chaves privadas ou movimentação de criptoativos reais.
 
-## Em andamento
+## Próxima etapa
 
-**Fase atual: 1 — Fundamentos arquiteturais.** A Fase 0 foi concluída com o scaffold e esta documentação. A próxima etapa é definir a estrutura modular e as regras arquiteturais antes de introduzir os primeiros conceitos de negócio.
+A Fase 0 foi concluída com o scaffold e esta documentação. A próxima fase é **1 — Fundamentos arquiteturais**: definir a estrutura modular e as regras arquiteturais antes de introduzir os primeiros conceitos de negócio.
