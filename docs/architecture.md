@@ -53,7 +53,7 @@ Assim, as dependências apontam para dentro: adaptadores dependem de contratos i
 
 ## Erros e respostas da API
 
-- Erros de validação de transporte são tratados na borda e respondidos como `400`; recursos inexistentes como `404`; conflitos com o estado do negócio como `409`.
+- Erros de validação de transporte são tratados na borda e respondidos como `400`; valores de cobrança inferiores a um satoshi após arredondamento como `422`; recursos inexistentes como `404`; conflitos com o estado do negócio como `409`.
 - A camada HTTP traduz falhas conhecidas para respostas no formato Problem Details (RFC 9457). O domínio e os casos de uso não conhecem códigos HTTP.
 - Respostas não expõem stack traces, credenciais, dados internos de persistência ou mensagens de provedores. Detalhes operacionais ficam em logs apropriados, associados a um identificador de correlação quando esse suporte for implementado.
 - Tratar somente falhas conhecidas e previstas. Não converter exceções desconhecidas em sucesso ou em erros de negócio genéricos.

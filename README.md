@@ -2,7 +2,7 @@
 
 API para receber pagamentos em criptoativos, acompanhar confirmações, calcular valores equivalentes em moeda fiduciária e registrar liquidações.
 
-> **Estado do projeto:** Fase 1 concluída — fundamentos arquiteturais. A Fase 2 iniciará o fluxo de cobrança; funcionalidades de negócio ainda não foram implementadas.
+> **Estado do projeto:** Fase 2 concluída — cobrança e instrução simulada. A próxima etapa é o monitoramento de transações de teste; ainda não há custódia ou movimentação de criptoativos.
 
 ## Visão do produto
 
@@ -38,6 +38,22 @@ O projeto começa como um **monólito modular**, sem distribuir componentes em m
 - Maven Wrapper incluído no repositório
 - Spring Boot 4.2.0
 
+## Gerar uma instrução simulada
+
+O endpoint `POST /api/v1/payment-requests` recebe um valor em BRL e retorna uma instrução BTC identificada explicitamente como simulação:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/payment-requests \
+  -H 'Content-Type: application/json' \
+  -d '{"amountBrl": 500.00}'
+```
+
+A cotação usada pelo adaptador simulado tem um valor de exemplo e pode ser configurada pela variável `CRYPTO_SETTLEMENT_SIMULATED_BTC_BRL_RATE` (padrão `350000.00`). Ela não é uma cotação de mercado. O código `SIM-BTC-...` não é endereço de carteira e não deve ser usado para enviar criptoativos.
+
+Esta fase não persiste cobranças: o identificador e a instrução são devolvidos na resposta e não podem ser consultados novamente após a chamada.
+
+O contrato, exemplos e regras de arredondamento estão em [Cobrança e instrução simulada](docs/payment-requests.md).
+
 ## Executar e testar
 
 Na raiz do projeto:
@@ -46,7 +62,7 @@ Na raiz do projeto:
 ./mvnw spring-boot:run
 ```
 
-Para executar os testes:
+Para executar os testes unitários, de API e de arquitetura:
 
 ```bash
 ./mvnw test
