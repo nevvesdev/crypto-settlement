@@ -50,9 +50,11 @@ curl -X POST http://localhost:8080/api/v1/payment-requests \
 
 A cotação usada pelo adaptador simulado tem um valor de exemplo e pode ser configurada pela variável `CRYPTO_SETTLEMENT_SIMULATED_BTC_BRL_RATE` (padrão `350000.00`). Ela não é uma cotação de mercado. O código `SIM-BTC-...` não é endereço de carteira e não deve ser usado para enviar criptoativos.
 
-Esta fase não persiste cobranças: o identificador e a instrução são devolvidos na resposta e não podem ser consultados novamente após a chamada.
+As cobranças ficam apenas em memória durante a execução para permitir acompanhar confirmações; reiniciar a aplicação apaga os dados.
 
-O contrato, exemplos e regras de arredondamento estão em [Cobrança e instrução simulada](docs/payment-requests.md).
+Os endpoints para simular transações são desabilitados por padrão. Em ambiente local/teste, habilite com `CRYPTO_SETTLEMENT_SIMULATION_TRANSACTIONS_ENABLED=true`; nunca use essa opção em ambiente acessível a pagamentos reais.
+
+O contrato, exemplos e regras de arredondamento e monitoramento estão em [Cobrança e instrução simulada](docs/payment-requests.md).
 
 ## Executar e testar
 

@@ -10,7 +10,7 @@
 }
 ```
 
-O valor deve ser positivo, ter no máximo duas casas decimais e até doze dígitos inteiros. A resposta `200 OK` contém o identificador, valor solicitado, cotação usada, valor em BTC e horário da cotação. Como esta fase não persiste cobranças, não há consulta posterior por identificador.
+O valor deve ser positivo, ter no máximo duas casas decimais e até doze dígitos inteiros. A resposta `200 OK` contém o identificador, valor solicitado, cotação usada, valor em BTC e horário da cotação. As cobranças são guardadas somente em memória para permitir o acompanhamento nesta fase; elas não sobrevivem a reinicializações e não há armazenamento durável.
 
 Exemplo de resposta:
 
@@ -40,3 +40,29 @@ O código de pagamento é uma referência fictícia, não um endereço Bitcoin e
 ## Cotação de teste
 
 O adaptador usa o valor configurado em `crypto-settlement.simulation.btc-brl-rate`. O padrão `350000.00` é apenas um valor de exemplo, não uma cotação de mercado. Pode ser substituído pela variável `CRYPTO_SETTLEMENT_SIMULATED_BTC_BRL_RATE`. Não há consulta a provedores externos nesta fase.
+
+## Monitoramento simulado
+
+Consulte `GET /api/v1/payment-requests/{paymentRequestId}` para obter o status e as confirmações. O mínimo necessário é configurável por `crypto-settlement.monitoring.required-confirmations` ou `CRYPTO_SETTLEMENT_MONITORING_REQUIRED_CONFIRMATIONS` e, por padrão, é três.
+
+Os endpoints de simulação estão **desabilitados por padrão**. Em ambiente local/teste, habilite-os com `CRYPTO_SETTLEMENT_SIMULATION_TRANSACTIONS_ENABLED=true`. Nunca os habilite em uma implantação acessível a pagamentos ou usuários reais.
+
+Registre uma transação fictícia:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/simulations/payment-requests/<ID>/transactions \
+  -H 'Content-Type: application/json' \
+  -d '{"transactionReference":"SIM-TX-123"}'
+```
+
+Atualize a contagem simulada:
+
+```bash
+curl -X PUT http://localhost:8080/api/v1/simulations/payment-requests/<ID>/confirmations \
+  -H 'Content-Type: application/json' \
+  -d '{"confirmations":3}'
+```
+
+As referências são limitadas ao formato `SIM-TX-...` (até 64 caracteres após o prefixo) para evitar confundi-las com identificadores reais de transação. A contagem aceita valores de zero a cem mil. O estado progride de `AWAITING_PAYMENT` para `TRANSACTION_DETECTED`, `CONFIRMING` e `CONFIRMED`. Repetir a mesma referência é idempotente; substituir a transação ou reduzir confirmações retorna `409 Conflict`. Referências desconhecidas retornam `404 Not Found`.
+
+Essa API injeta eventos de teste; ela não consulta nem monitora uma blockchain real.

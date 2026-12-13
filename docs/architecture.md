@@ -20,7 +20,7 @@ br.com.nevvesdev.cryptoset
 │       │   └── web
 │       └── out
 │           ├── rates
-│           └── blockchain
+│           └── persistence
 ├── settlement
 │   ├── domain
 │   ├── application
@@ -58,7 +58,7 @@ Assim, as dependências apontam para dentro: adaptadores dependem de contratos i
 - Respostas não expõem stack traces, credenciais, dados internos de persistência ou mensagens de provedores. Detalhes operacionais ficam em logs apropriados, associados a um identificador de correlação quando esse suporte for implementado.
 - Tratar somente falhas conhecidas e previstas. Não converter exceções desconhecidas em sucesso ou em erros de negócio genéricos.
 
-Essas são convenções para os endpoints futuros; nesta fase ainda não há API de negócio nem tratamento HTTP implementado.
+Essas convenções orientam as APIs do projeto. Endpoints de simulação são explicitamente desabilitados por padrão e só devem ser habilitados em ambientes controlados de teste.
 
 ## Estratégia de testes
 
