@@ -2,7 +2,7 @@
 
 API para receber pagamentos em criptoativos, acompanhar confirmações, calcular valores equivalentes em moeda fiduciária e registrar liquidações.
 
-> **Estado do projeto:** Fase 1 — fundamentos arquiteturais. As funcionalidades de negócio ainda não foram implementadas.
+> **Estado do projeto:** Fase 1 concluída — fundamentos arquiteturais. A Fase 2 iniciará o fluxo de cobrança; funcionalidades de negócio ainda não foram implementadas.
 
 ## Visão do produto
 

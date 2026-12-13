@@ -15,8 +15,8 @@ Este documento registra a evolução incremental do Crypto Settlement. As fases 
 | Fase | Status | Objetivo |
 |---|---|---|
 | 0 — Scaffold e documentação | Concluída | Preparar o scaffold Spring Boot e registrar visão, limites, arquitetura e roadmap. |
-| 1 — Fundamentos arquiteturais | Não iniciada | Definir limites dos módulos, convenções, tratamento de erros e fundação testável sem acoplar o domínio ao Spring. |
-| 2 — Cobrança e instrução de pagamento | Não iniciada | Modelar a solicitação em BRL, obter uma cotação por porta e gerar instrução BTC usando adaptadores simulados. |
+| 1 — Fundamentos arquiteturais | Concluída | Definir limites dos módulos, convenções, tratamento de erros e fundação testável sem acoplar o domínio ao Spring. |
+| 2 — Cobrança e instrução de pagamento | Próxima | Modelar a solicitação em BRL, obter uma cotação por porta e gerar instrução BTC usando adaptadores simulados. |
 | 3 — Monitoramento e confirmações | Não iniciada | Identificar transações de teste e acompanhar confirmações, preservando estados e invariantes do pagamento. |
 | 4 — Conversão e liquidação | Não iniciada | Definir regras de conversão e registrar uma liquidação simulada rastreável, sem movimentação de fundos. |
 | 5 — Reconciliação | Não iniciada | Comparar cobranças, transações e liquidações, sinalizando divergências de forma auditável. |
@@ -34,4 +34,4 @@ Uma fase só deve ser considerada concluída quando:
 
 ## Próxima etapa
 
-A Fase 0 foi concluída com o scaffold e esta documentação. A próxima fase é **1 — Fundamentos arquiteturais**: definir a estrutura modular e as regras arquiteturais antes de introduzir os primeiros conceitos de negócio.
+A Fase 1 foi concluída com os limites arquiteturais documentados e testes ArchUnit para impedir dependências do domínio com frameworks/camadas externas e da aplicação com adaptadores. A próxima fase é **2 — Cobrança e instrução de pagamento**: definir as regras do primeiro fluxo antes de implementar o caso de uso.
