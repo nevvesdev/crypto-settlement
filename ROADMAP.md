@@ -19,7 +19,7 @@ Este documento registra a evolução incremental do Crypto Settlement. As fases 
 | 2 — Cobrança e instrução de pagamento | Concluída | Modelar a solicitação em BRL, obter uma cotação por porta e gerar instrução BTC usando adaptadores simulados. |
 | 3 — Monitoramento e confirmações | Concluída | Identificar transações de teste e acompanhar confirmações, preservando estados e invariantes do pagamento. |
 | 4 — Conversão e liquidação | Concluída | Definir regras de conversão e registrar uma liquidação simulada rastreável, sem movimentação de fundos. |
-| 5 — Reconciliação | Não iniciada | Comparar cobranças, transações e liquidações, sinalizando divergências de forma auditável. |
+| 5 — Reconciliação | Concluída | Comparar cobranças, transações e liquidações, sinalizando divergências em um relatório sob demanda. |
 | 6 — Robustez e integração | Não iniciada | Consolidar testes de integração, observabilidade, documentação da API e resiliência dos adaptadores em ambiente de teste. |
 
 ## Critérios para avançar
@@ -34,4 +34,4 @@ Uma fase só deve ser considerada concluída quando:
 
 ## Próxima etapa
 
-A Fase 4 foi concluída com liquidação em BRL baseada na cotação travada na cobrança, criada automaticamente após as confirmações mínimas e somente quando o BTC recebido corresponde exatamente ao instruído. Cobranças e liquidações seguem em memória e nenhum fundo é movimentado. A próxima é **5 — Reconciliação**, incluindo a análise dos pagamentos com valores divergentes.
+A Fase 5 foi concluída com reconciliação sob demanda, sem alterar os registros, com classificação de pendências, divergências e liquidações órfãs. A próxima etapa é **6 — Robustez e integração**, mantendo os adaptadores simulados e o escopo sem custódia.

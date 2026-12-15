@@ -20,6 +20,7 @@ br.com.nevvesdev.cryptoset
 │       │   └── web
 │       └── out
 │           ├── rates
+│           ├── query
 │           └── persistence
 ├── settlement
 │   ├── domain
@@ -28,11 +29,21 @@ br.com.nevvesdev.cryptoset
 │       ├── in
 │       │   └── web
 │       └── out
+│           ├── payment
+│           ├── query
 │           └── persistence
 └── reconciliation
     ├── domain
     ├── application
+    │   └── port
+    │       ├── in
+    │       └── out
     └── adapter
+        ├── in
+        │   └── web
+        └── out
+            ├── payment
+            └── settlement
 ```
 
 O desenho é um guia para o código que será introduzido conforme cada fluxo for implementado; não é necessário criar pacotes vazios. A classe de inicialização permanece no pacote raiz para que o Spring encontre os componentes dos módulos abaixo dele.
@@ -47,6 +58,7 @@ O desenho é um guia para o código que será introduzido conforme cada fluxo fo
 
 Assim, as dependências apontam para dentro: adaptadores dependem de contratos internos, e o domínio não conhece Spring, HTTP, persistência ou provedores externos.
 O adaptador `PaymentSettlementAdapter` conecta a porta de saída do módulo `payment` ao caso de uso do módulo `settlement`, mantendo os dois módulos de aplicação independentes.
+Na reconciliação, adaptadores traduzem contratos de leitura públicos de `payment` e `settlement` para snapshots próprios do módulo; assim, não acessam diretamente os domínios ou repositórios desses módulos.
 
 ## Responsabilidades e nomes
 

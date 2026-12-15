@@ -74,3 +74,19 @@ Quando o pagamento atingir o mínimo de confirmações configurado, o sistema re
 A conversão usa o BTC recebido multiplicado pela cotação BTC/BRL capturada na cobrança. O resultado em BRL é arredondado com `HALF_UP` para duas casas decimais. Por exemplo, `0.00016667 BTC × R$ 3.000.000,00/BTC = R$ 500,01`. A liquidação é criada automaticamente e apenas uma vez por cobrança. Consulte `GET /api/v1/payment-requests/{paymentRequestId}/settlement`; antes da liquidação, a consulta retorna `404 Not Found`.
 
 O status `SIMULATED` é somente um registro contábil de teste: não solicita saque, não transfere fundos e não representa pagamento bancário. Cobranças e liquidações são armazenadas em memória e desaparecem ao reiniciar a aplicação.
+
+## Reconciliação sob demanda
+
+Execute `POST /api/v1/reconciliations` para gerar um relatório de leitura sobre todas as cobranças e liquidações atualmente em memória. A chamada não cria, altera nem persiste registros; o relatório inclui `generatedAt`, totais, contagens por resultado e itens ordenados por identificador.
+
+Resultados possíveis:
+
+- `PAYMENT_PENDING`: cobrança ainda sem transação.
+- `CONFIRMATIONS_PENDING`: transação identificada que não atingiu o mínimo de confirmações.
+- `AMOUNT_MISMATCH`: pagamento confirmado com valor BTC diferente do instruído.
+- `SETTLEMENT_MISSING`: pagamento confirmado e com valor correspondente, sem liquidação.
+- `SETTLEMENT_MISMATCH`: dados da liquidação divergem do pagamento ou ela foi registrada antes da confirmação.
+- `RECONCILED`: pagamento e liquidação conferem em referência, BTC, cotação e BRL.
+- `ORPHAN_SETTLEMENT`: liquidação sem cobrança correspondente.
+
+A reconciliação usa snapshots obtidos dos repositórios em memória. Os itens e resultados não são gravados, reiniciam junto com a aplicação e a leitura não é uma transação atômica entre os dois repositórios; portanto, o relatório não substitui um livro-razão durável nem uma trilha de auditoria de produção.

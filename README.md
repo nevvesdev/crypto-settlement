@@ -2,7 +2,7 @@
 
 API para receber pagamentos em criptoativos, acompanhar confirmações, calcular valores equivalentes em moeda fiduciária e registrar liquidações.
 
-> **Estado do projeto:** Fase 4 concluída — cobrança, monitoramento e liquidação simulados. Não há custódia nem movimentação de criptoativos.
+> **Estado do projeto:** Fase 5 concluída — reconciliação sob demanda. Os fluxos de cobrança, monitoramento e liquidação continuam simulados; não há custódia nem movimentação de criptoativos.
 
 ## Visão do produto
 
@@ -54,6 +54,8 @@ As cobranças e liquidações ficam apenas em memória durante a execução para
 
 Os endpoints para simular transações são desabilitados por padrão. Em ambiente local/teste, habilite com `CRYPTO_SETTLEMENT_SIMULATION_TRANSACTIONS_ENABLED=true`; nunca use essa opção em ambiente acessível a pagamentos reais.
 
+Execute a reconciliação sob demanda com `POST /api/v1/reconciliations`. O relatório classifica cobranças e liquidações, sem alterar os registros.
+
 O contrato, exemplos e regras de arredondamento, monitoramento e liquidação simulada estão em [Cobrança e instrução simulada](docs/payment-requests.md).
 
 ## Executar e testar
@@ -74,6 +76,6 @@ No Windows, use `mvnw.cmd` no lugar de `./mvnw`.
 
 ## Estado atual
 
-O projeto já contém endpoints para criar e consultar cobranças, acompanhar confirmações simuladas e consultar liquidações simuladas. O estado é mantido em memória; não há banco de dados, integração com cotação de mercado ou conexão com blockchain.
+O projeto já contém endpoints para criar e consultar cobranças, acompanhar confirmações simuladas e consultar liquidações simuladas, além do relatório de reconciliação sob demanda. O estado é mantido em memória; não há banco de dados, integração com cotação de mercado ou conexão com blockchain.
 
 Consulte o [ROADMAP](ROADMAP.md) para acompanhar as fases e decisões de evolução.
