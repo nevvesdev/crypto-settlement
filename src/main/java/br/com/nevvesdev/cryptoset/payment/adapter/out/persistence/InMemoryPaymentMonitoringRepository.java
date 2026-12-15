@@ -29,6 +29,11 @@ public class InMemoryPaymentMonitoringRepository implements PaymentMonitoringRep
 	}
 
 	@Override
+	public synchronized java.util.List<PaymentMonitoring> findAll() {
+		return java.util.List.copyOf(payments.values());
+	}
+
+	@Override
 	public synchronized Optional<PaymentMonitoring> update(
 			UUID paymentRequestId,
 			UnaryOperator<PaymentMonitoring> update

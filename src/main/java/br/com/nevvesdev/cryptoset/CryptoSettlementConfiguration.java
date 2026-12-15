@@ -11,7 +11,10 @@ import br.com.nevvesdev.cryptoset.payment.application.port.in.UpdateSimulatedCon
 import br.com.nevvesdev.cryptoset.payment.application.port.out.ExchangeRateProvider;
 import br.com.nevvesdev.cryptoset.payment.application.port.out.PaymentMonitoringRepository;
 import br.com.nevvesdev.cryptoset.payment.application.port.out.PaymentSettlementRecorder;
-import br.com.nevvesdev.cryptoset.payment.application.UpdateSimulatedConfirmationsService;
+import br.com.nevvesdev.cryptoset.reconciliation.application.ReconcilePaymentsService;
+import br.com.nevvesdev.cryptoset.reconciliation.application.port.in.ReconcilePaymentsUseCase;
+import br.com.nevvesdev.cryptoset.reconciliation.application.port.out.PaymentSnapshotProvider;
+import br.com.nevvesdev.cryptoset.reconciliation.application.port.out.SettlementSnapshotProvider;
 import br.com.nevvesdev.cryptoset.settlement.application.GetSettlementService;
 import br.com.nevvesdev.cryptoset.settlement.application.RecordSettlementService;
 import br.com.nevvesdev.cryptoset.settlement.application.port.in.GetSettlementUseCase;
@@ -74,5 +77,14 @@ public class CryptoSettlementConfiguration {
 	@Bean
 	public GetSettlementUseCase getSettlementUseCase(SettlementRepository repository) {
 		return new GetSettlementService(repository);
+	}
+
+	@Bean
+	public ReconcilePaymentsUseCase reconcilePaymentsUseCase(
+			PaymentSnapshotProvider paymentSnapshotProvider,
+			SettlementSnapshotProvider settlementSnapshotProvider,
+			Clock clock
+	) {
+		return new ReconcilePaymentsService(paymentSnapshotProvider, settlementSnapshotProvider, clock);
 	}
 }

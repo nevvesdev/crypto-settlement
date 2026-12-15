@@ -5,6 +5,7 @@ import br.com.nevvesdev.cryptoset.settlement.domain.Settlement;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,6 +31,11 @@ public class InMemorySettlementRepository implements SettlementRepository {
 	@Override
 	public synchronized Optional<Settlement> findByPaymentRequestId(UUID paymentRequestId) {
 		return Optional.ofNullable(settlementsByPaymentRequestId.get(paymentRequestId));
+	}
+
+	@Override
+	public synchronized List<Settlement> findAll() {
+		return List.copyOf(settlementsByPaymentRequestId.values());
 	}
 
 	private boolean sameSettlement(Settlement first, Settlement second) {
