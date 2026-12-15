@@ -10,7 +10,7 @@
 }
 ```
 
-O valor deve ser positivo, ter no máximo duas casas decimais e até doze dígitos inteiros. A resposta `200 OK` contém o identificador, valor solicitado, cotação usada, valor em BTC e horário da cotação. As cobranças são guardadas somente em memória para permitir o acompanhamento nesta fase; elas não sobrevivem a reinicializações e não há armazenamento durável.
+O valor deve ser positivo, ter no máximo duas casas decimais e até doze dígitos inteiros. A resposta `200 OK` contém o identificador, valor solicitado, cotação usada, valor em BTC e horário da cotação. As cobranças e liquidações são guardadas somente em memória para permitir o acompanhamento nesta fase; elas não sobrevivem a reinicializações e não há armazenamento durável.
 
 Exemplo de resposta:
 
@@ -52,7 +52,7 @@ Registre uma transação fictícia:
 ```bash
 curl -X POST http://localhost:8080/api/v1/simulations/payment-requests/<ID>/transactions \
   -H 'Content-Type: application/json' \
-  -d '{"transactionReference":"SIM-TX-123"}'
+  -d '{"transactionReference":"SIM-TX-123","amountBtc":0.00142857}'
 ```
 
 Atualize a contagem simulada:
@@ -63,6 +63,14 @@ curl -X PUT http://localhost:8080/api/v1/simulations/payment-requests/<ID>/confi
   -d '{"confirmations":3}'
 ```
 
-As referências são limitadas ao formato `SIM-TX-...` (até 64 caracteres após o prefixo) para evitar confundi-las com identificadores reais de transação. A contagem aceita valores de zero a cem mil. O estado progride de `AWAITING_PAYMENT` para `TRANSACTION_DETECTED`, `CONFIRMING` e `CONFIRMED`. Repetir a mesma referência é idempotente; substituir a transação ou reduzir confirmações retorna `409 Conflict`. Referências desconhecidas retornam `404 Not Found`.
+As referências são limitadas ao formato `SIM-TX-...` (até 64 caracteres após o prefixo) para evitar confundi-las com identificadores reais de transação. A contagem aceita valores de zero a cem mil. O valor BTC recebido também é informado; `amountMatchStatus` mostra `MATCHED`, `UNDERPAID` ou `OVERPAID`, enquanto `status` acompanha apenas as confirmações. O estado progride de `AWAITING_PAYMENT` para `TRANSACTION_DETECTED`, `CONFIRMING` e `CONFIRMED`. Repetir a mesma referência com o mesmo valor é idempotente; substituir a transação ou reduzir confirmações retorna `409 Conflict`. Referências desconhecidas retornam `404 Not Found`.
 
 Essa API injeta eventos de teste; ela não consulta nem monitora uma blockchain real.
+
+## Conversão e liquidação simulada
+
+Quando o pagamento atingir o mínimo de confirmações configurado, o sistema registra uma liquidação se o valor BTC recebido corresponder exatamente ao instruído, em satoshis. Um pagamento confirmado com valor divergente continua disponível para conferência, mas não gera liquidação.
+
+A conversão usa o BTC recebido multiplicado pela cotação BTC/BRL capturada na cobrança. O resultado em BRL é arredondado com `HALF_UP` para duas casas decimais. Por exemplo, `0.00016667 BTC × R$ 3.000.000,00/BTC = R$ 500,01`. A liquidação é criada automaticamente e apenas uma vez por cobrança. Consulte `GET /api/v1/payment-requests/{paymentRequestId}/settlement`; antes da liquidação, a consulta retorna `404 Not Found`.
+
+O status `SIMULATED` é somente um registro contábil de teste: não solicita saque, não transfere fundos e não representa pagamento bancário. Cobranças e liquidações são armazenadas em memória e desaparecem ao reiniciar a aplicação.

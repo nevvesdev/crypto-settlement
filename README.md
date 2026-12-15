@@ -2,13 +2,13 @@
 
 API para receber pagamentos em criptoativos, acompanhar confirmações, calcular valores equivalentes em moeda fiduciária e registrar liquidações.
 
-> **Estado do projeto:** Fase 2 concluída — cobrança e instrução simulada. A próxima etapa é o monitoramento de transações de teste; ainda não há custódia ou movimentação de criptoativos.
+> **Estado do projeto:** Fase 4 concluída — cobrança, monitoramento e liquidação simulados. Não há custódia nem movimentação de criptoativos.
 
 ## Visão do produto
 
 O estabelecimento solicita uma cobrança em reais. A aplicação obtém uma cotação de referência, calcula o valor correspondente em criptoativo, apresenta uma instrução de pagamento e acompanha a transação até o número necessário de confirmações. Depois, calcula o valor de liquidação e mantém os registros disponíveis para consulta e reconciliação.
 
-O primeiro fluxo de referência considera uma cobrança em BRL e pagamento em BTC. Regras como validade da cotação, tolerância de valores, quantidade de confirmações e critérios de liquidação serão definidas e testadas antes de serem implementadas.
+O primeiro fluxo de referência considera uma cobrança em BRL e pagamento em BTC. Regras como validade da cotação, tolerância de valores e critérios de liquidação são refinadas conforme cada fase é implementada e testada.
 
 ## Escopo e segurança
 
@@ -50,11 +50,11 @@ curl -X POST http://localhost:8080/api/v1/payment-requests \
 
 A cotação usada pelo adaptador simulado tem um valor de exemplo e pode ser configurada pela variável `CRYPTO_SETTLEMENT_SIMULATED_BTC_BRL_RATE` (padrão `350000.00`). Ela não é uma cotação de mercado. O código `SIM-BTC-...` não é endereço de carteira e não deve ser usado para enviar criptoativos.
 
-As cobranças ficam apenas em memória durante a execução para permitir acompanhar confirmações; reiniciar a aplicação apaga os dados.
+As cobranças e liquidações ficam apenas em memória durante a execução para permitir acompanhar confirmações; reiniciar a aplicação apaga os dados.
 
 Os endpoints para simular transações são desabilitados por padrão. Em ambiente local/teste, habilite com `CRYPTO_SETTLEMENT_SIMULATION_TRANSACTIONS_ENABLED=true`; nunca use essa opção em ambiente acessível a pagamentos reais.
 
-O contrato, exemplos e regras de arredondamento e monitoramento estão em [Cobrança e instrução simulada](docs/payment-requests.md).
+O contrato, exemplos e regras de arredondamento, monitoramento e liquidação simulada estão em [Cobrança e instrução simulada](docs/payment-requests.md).
 
 ## Executar e testar
 
@@ -74,6 +74,6 @@ No Windows, use `mvnw.cmd` no lugar de `./mvnw`.
 
 ## Estado atual
 
-O scaffold contém a aplicação Spring Boot, configuração mínima, dependências web, validação e Actuator, além dos testes iniciais de contexto e das regras arquiteturais. Ainda não há endpoints de negócio, modelo de domínio, persistência ou integrações de cotação e blockchain.
+O projeto já contém endpoints para criar e consultar cobranças, acompanhar confirmações simuladas e consultar liquidações simuladas. O estado é mantido em memória; não há banco de dados, integração com cotação de mercado ou conexão com blockchain.
 
 Consulte o [ROADMAP](ROADMAP.md) para acompanhar as fases e decisões de evolução.

@@ -25,6 +25,10 @@ br.com.nevvesdev.cryptoset
 │   ├── domain
 │   ├── application
 │   └── adapter
+│       ├── in
+│       │   └── web
+│       └── out
+│           └── persistence
 └── reconciliation
     ├── domain
     ├── application
@@ -42,6 +46,7 @@ O desenho é um guia para o código que será introduzido conforme cada fluxo fo
 5. Nenhum módulo importa internals de outro módulo. Integrações entre módulos devem ocorrer por contratos explícitos de aplicação ou eventos internos, definidos quando houver um caso de uso real.
 
 Assim, as dependências apontam para dentro: adaptadores dependem de contratos internos, e o domínio não conhece Spring, HTTP, persistência ou provedores externos.
+O adaptador `PaymentSettlementAdapter` conecta a porta de saída do módulo `payment` ao caso de uso do módulo `settlement`, mantendo os dois módulos de aplicação independentes.
 
 ## Responsabilidades e nomes
 
