@@ -43,4 +43,16 @@ class ArchitectureRulesTest {
 							"jakarta.validation.."
 					)
 					.allowEmptyShould(true);
+
+	@ArchTest
+	static final ArchRule settlementDomainMustNotDependOnPaymentModule =
+			noClasses()
+					.that().resideInAPackage("..settlement.domain..")
+					.should().dependOnClassesThat().resideInAPackage("..payment..");
+
+	@ArchTest
+	static final ArchRule settlementApplicationMustNotDependOnPaymentModule =
+			noClasses()
+					.that().resideInAPackage("..settlement.application..")
+					.should().dependOnClassesThat().resideInAPackage("..payment..");
 }

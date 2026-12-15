@@ -25,7 +25,7 @@ class PaymentMonitoringTest {
 
 		assertEquals(PaymentMonitoringStatus.AWAITING_PAYMENT, monitoring.status());
 
-		monitoring = monitoring.registerTransaction("SIM-TX-123");
+		monitoring = monitoring.registerTransaction("SIM-TX-123", paymentRequest.bitcoinAmount());
 		assertEquals(PaymentMonitoringStatus.TRANSACTION_DETECTED, monitoring.status());
 
 		monitoring = monitoring.updateConfirmations(2);
@@ -38,18 +38,18 @@ class PaymentMonitoringTest {
 	@Test
 	void registeringSameTransactionIsIdempotent() {
 		PaymentMonitoring monitoring = PaymentMonitoring.awaitingPayment(paymentRequest, 3)
-				.registerTransaction("SIM-TX-123");
+				.registerTransaction("SIM-TX-123", paymentRequest.bitcoinAmount());
 
-		assertEquals(monitoring, monitoring.registerTransaction("SIM-TX-123"));
+		assertEquals(monitoring, monitoring.registerTransaction("SIM-TX-123", paymentRequest.bitcoinAmount()));
 	}
 
 	@Test
 	void rejectsDifferentTransactionForSamePayment() {
 		PaymentMonitoring monitoring = PaymentMonitoring.awaitingPayment(paymentRequest, 3)
-				.registerTransaction("SIM-TX-123");
+				.registerTransaction("SIM-TX-123", paymentRequest.bitcoinAmount());
 
 		assertThrows(PaymentStateConflictException.class,
-				() -> monitoring.registerTransaction("SIM-TX-456"));
+				() -> monitoring.registerTransaction("SIM-TX-456", paymentRequest.bitcoinAmount()));
 	}
 
 	@Test

@@ -75,16 +75,19 @@ class PaymentRequestApiTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("AWAITING_PAYMENT"))
 				.andExpect(jsonPath("$.confirmations").value(0))
-				.andExpect(jsonPath("$.requiredConfirmations").value(3));
+				.andExpect(jsonPath("$.requiredConfirmations").value(3))
+				.andExpect(jsonPath("$.amountMatchStatus").value("NOT_RECEIVED"));
 
 		mockMvc.perform(post("/api/v1/simulations/payment-requests/{id}/transactions", paymentRequestId)
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"transactionReference": "SIM-TX-123"}
+								{"transactionReference": "SIM-TX-123", "amountBtc": 0.00016667}
 								"""))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("TRANSACTION_DETECTED"))
-				.andExpect(jsonPath("$.transactionReference").value("SIM-TX-123"));
+				.andExpect(jsonPath("$.transactionReference").value("SIM-TX-123"))
+				.andExpect(jsonPath("$.amountMatchStatus").value("MATCHED"))
+				.andExpect(jsonPath("$.receivedAmountBtc").value(0.00016667));
 
 		mockMvc.perform(put("/api/v1/simulations/payment-requests/{id}/confirmations", paymentRequestId)
 						.contentType(MediaType.APPLICATION_JSON)
@@ -103,12 +106,22 @@ class PaymentRequestApiTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("CONFIRMED"))
 				.andExpect(jsonPath("$.confirmations").value(3));
+
+		mockMvc.perform(get("/api/v1/payment-requests/{id}/settlement", paymentRequestId))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.paymentRequestId").value(paymentRequestId))
+				.andExpect(jsonPath("$.transactionReference").value("SIM-TX-123"))
+				.andExpect(jsonPath("$.amountBtc").value(0.00016667))
+				.andExpect(jsonPath("$.exchangeRateBrlPerBtc").value(3000000.00))
+				.andExpect(jsonPath("$.quoteCapturedAt").isNotEmpty())
+				.andExpect(jsonPath("$.amountBrl").value(500.01))
+				.andExpect(jsonPath("$.status").value("SIMULATED"));
 	}
 
 	@Test
 	void rejectsConfirmationRegression() throws Exception {
 		String paymentRequestId = createPaymentRequest();
-		registerTransaction(paymentRequestId);
+		registerTransaction(paymentRequestId, "0.00016667");
 		updateConfirmations(paymentRequestId, 2)
 				.andExpect(status().isOk());
 
@@ -131,15 +144,79 @@ class PaymentRequestApiTest {
 		mockMvc.perform(post("/api/v1/simulations/payment-requests/{id}/transactions", paymentRequestId)
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"transactionReference": "bc1-real-looking-reference"}
+								{"transactionReference": "bc1-real-looking-reference", "amountBtc": 0.00016667}
 								"""))
 				.andExpect(status().isBadRequest());
 	}
 
 	@Test
+	void doesNotSettleWhenReceivedAmountDiffersFromInstruction() throws Exception {
+		String paymentRequestId = createPaymentRequest();
+		registerTransaction(paymentRequestId, "0.00016666")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.amountMatchStatus").value("UNDERPAID"));
+
+		updateConfirmations(paymentRequestId, 3)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("CONFIRMED"))
+				.andExpect(jsonPath("$.amountMatchStatus").value("UNDERPAID"));
+
+		mockMvc.perform(get("/api/v1/payment-requests/{id}/settlement", paymentRequestId))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void doesNotSettleAnOverpayment() throws Exception {
+		String paymentRequestId = createPaymentRequest();
+		registerTransaction(paymentRequestId, "0.00016668")
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.amountMatchStatus").value("OVERPAID"));
+
+		updateConfirmations(paymentRequestId, 3)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("CONFIRMED"));
+
+		mockMvc.perform(get("/api/v1/payment-requests/{id}/settlement", paymentRequestId))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void repeatedConfirmationUpdateDoesNotCreateAnotherSettlement() throws Exception {
+		String paymentRequestId = createPaymentRequest();
+		registerTransaction(paymentRequestId, "0.00016667");
+		updateConfirmations(paymentRequestId, 3)
+				.andExpect(status().isOk());
+		String firstSettlementId = mockMvc.perform(get(
+						"/api/v1/payment-requests/{id}/settlement",
+						paymentRequestId))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+
+		updateConfirmations(paymentRequestId, 3)
+				.andExpect(status().isOk());
+
+		mockMvc.perform(get("/api/v1/payment-requests/{id}/settlement", paymentRequestId))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.settlementId").value(
+						org.hamcrest.Matchers.equalTo(
+								com.jayway.jsonpath.JsonPath.read(firstSettlementId, "$.settlementId"))));
+	}
+
+	@Test
+	void settlementIsNotAvailableBeforePaymentIsConfirmed() throws Exception {
+		String paymentRequestId = createPaymentRequest();
+		registerTransaction(paymentRequestId, "0.00016667");
+
+		mockMvc.perform(get("/api/v1/payment-requests/{id}/settlement", paymentRequestId))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
 	void rejectsNegativeConfirmationCount() throws Exception {
 		String paymentRequestId = createPaymentRequest();
-		registerTransaction(paymentRequestId);
+		registerTransaction(paymentRequestId, "0.00016667");
 
 		updateConfirmations(paymentRequestId, -1)
 				.andExpect(status().isBadRequest());
@@ -158,12 +235,12 @@ class PaymentRequestApiTest {
 		return com.jayway.jsonpath.JsonPath.read(body, "$.paymentRequestId");
 	}
 
-	private ResultActions registerTransaction(String paymentRequestId) throws Exception {
+	private ResultActions registerTransaction(String paymentRequestId, String amountBtc) throws Exception {
 		return mockMvc.perform(post("/api/v1/simulations/payment-requests/{id}/transactions", paymentRequestId)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{"transactionReference": "SIM-TX-123"}
-						"""));
+						{"transactionReference": "SIM-TX-123", "amountBtc": %s}
+						""".formatted(amountBtc)));
 	}
 
 	private ResultActions updateConfirmations(String paymentRequestId, int confirmations) throws Exception {
