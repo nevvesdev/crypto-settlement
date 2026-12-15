@@ -10,6 +10,13 @@ import br.com.nevvesdev.cryptoset.payment.application.port.in.RegisterSimulatedT
 import br.com.nevvesdev.cryptoset.payment.application.port.in.UpdateSimulatedConfirmationsUseCase;
 import br.com.nevvesdev.cryptoset.payment.application.port.out.ExchangeRateProvider;
 import br.com.nevvesdev.cryptoset.payment.application.port.out.PaymentMonitoringRepository;
+import br.com.nevvesdev.cryptoset.payment.application.port.out.PaymentSettlementRecorder;
+import br.com.nevvesdev.cryptoset.payment.application.UpdateSimulatedConfirmationsService;
+import br.com.nevvesdev.cryptoset.settlement.application.GetSettlementService;
+import br.com.nevvesdev.cryptoset.settlement.application.RecordSettlementService;
+import br.com.nevvesdev.cryptoset.settlement.application.port.in.GetSettlementUseCase;
+import br.com.nevvesdev.cryptoset.settlement.application.port.in.RecordSettlementUseCase;
+import br.com.nevvesdev.cryptoset.settlement.application.port.out.SettlementRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -53,8 +60,19 @@ public class CryptoSettlementConfiguration {
 
 	@Bean
 	public UpdateSimulatedConfirmationsUseCase updateSimulatedConfirmationsUseCase(
-			PaymentMonitoringRepository repository
+			PaymentMonitoringRepository repository,
+			PaymentSettlementRecorder settlementRecorder
 	) {
-		return new UpdateSimulatedConfirmationsService(repository);
+		return new UpdateSimulatedConfirmationsService(repository, settlementRecorder);
+	}
+
+	@Bean
+	public RecordSettlementUseCase recordSettlementUseCase(SettlementRepository repository) {
+		return new RecordSettlementService(repository);
+	}
+
+	@Bean
+	public GetSettlementUseCase getSettlementUseCase(SettlementRepository repository) {
+		return new GetSettlementService(repository);
 	}
 }

@@ -40,7 +40,11 @@ public class SimulatedBlockchainController {
 			@Valid @RequestBody SimulatedTransactionRequest request
 	) {
 		return PaymentMonitoringResponse.from(registerTransaction.register(
-				new RegisterSimulatedTransactionCommand(paymentRequestId, request.transactionReference())
+				new RegisterSimulatedTransactionCommand(
+						paymentRequestId,
+						request.transactionReference(),
+						request.amountBtc()
+				)
 		));
 	}
 

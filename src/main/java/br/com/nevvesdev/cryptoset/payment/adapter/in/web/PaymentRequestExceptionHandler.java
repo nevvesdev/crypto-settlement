@@ -1,8 +1,8 @@
 package br.com.nevvesdev.cryptoset.payment.adapter.in.web;
 
+import br.com.nevvesdev.cryptoset.payment.application.PaymentRequestNotFoundException;
 import br.com.nevvesdev.cryptoset.payment.domain.AmountBelowBitcoinPrecisionException;
 import br.com.nevvesdev.cryptoset.payment.domain.PaymentStateConflictException;
-import br.com.nevvesdev.cryptoset.payment.application.PaymentRequestNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
