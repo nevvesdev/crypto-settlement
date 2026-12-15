@@ -55,4 +55,24 @@ class ArchitectureRulesTest {
 			noClasses()
 					.that().resideInAPackage("..settlement.application..")
 					.should().dependOnClassesThat().resideInAPackage("..payment..");
+
+	@ArchTest
+	static final ArchRule reconciliationApplicationMustNotDependOnOtherModules =
+			noClasses()
+					.that().resideInAPackage("..reconciliation.application..")
+					.should().dependOnClassesThat().resideInAnyPackage(
+							"..payment..",
+							"..settlement..",
+							"..adapter..",
+							"org.springframework.."
+					);
+
+	@ArchTest
+	static final ArchRule reconciliationMustNotDependOnOtherModuleDomains =
+			noClasses()
+					.that().resideInAPackage("..reconciliation..")
+					.should().dependOnClassesThat().resideInAnyPackage(
+							"..payment.domain..",
+							"..settlement.domain.."
+					);
 }

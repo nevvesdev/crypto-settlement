@@ -214,6 +214,32 @@ class PaymentRequestApiTest {
 	}
 
 	@Test
+	void reconciliationReportsConfirmedPaymentAndSettlement() throws Exception {
+		String paymentRequestId = createPaymentRequest();
+		registerTransaction(paymentRequestId, "0.00016667");
+		updateConfirmations(paymentRequestId, 3);
+
+		var firstReport = mockMvc.perform(post("/api/v1/reconciliations"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.paymentCount").isNumber())
+				.andExpect(jsonPath("$.settlementCount").isNumber())
+				.andExpect(jsonPath("$.items[?(@.paymentRequestId == '%s')].status"
+						.formatted(paymentRequestId))
+						.value(org.hamcrest.Matchers.contains("RECONCILED")));
+
+		String firstReportBody = firstReport.andReturn().getResponse().getContentAsString();
+		int paymentCount = com.jayway.jsonpath.JsonPath.read(firstReportBody, "$.paymentCount");
+		int settlementCount = com.jayway.jsonpath.JsonPath.read(firstReportBody, "$.settlementCount");
+		int itemCount = com.jayway.jsonpath.JsonPath.read(firstReportBody, "$.itemCount");
+
+		mockMvc.perform(post("/api/v1/reconciliations"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.paymentCount").value(paymentCount))
+				.andExpect(jsonPath("$.settlementCount").value(settlementCount))
+				.andExpect(jsonPath("$.itemCount").value(itemCount));
+	}
+
+	@Test
 	void rejectsNegativeConfirmationCount() throws Exception {
 		String paymentRequestId = createPaymentRequest();
 		registerTransaction(paymentRequestId, "0.00016667");
