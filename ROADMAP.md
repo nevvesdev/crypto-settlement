@@ -20,7 +20,7 @@ Este documento registra a evolução incremental do Crypto Settlement. As fases 
 | 3 — Monitoramento e confirmações | Concluída | Identificar transações de teste e acompanhar confirmações, preservando estados e invariantes do pagamento. |
 | 4 — Conversão e liquidação | Concluída | Definir regras de conversão e registrar uma liquidação simulada rastreável, sem movimentação de fundos. |
 | 5 — Reconciliação | Concluída | Comparar cobranças, transações e liquidações, sinalizando divergências em um relatório sob demanda. |
-| 6 — Robustez e integração | Em andamento | Publicar contrato OpenAPI, probes operacionais e CI; ampliar validações de integração e preparar resiliência quando houver provedores externos reais. |
+| 6 — Robustez e integração | Concluída | Publicar contrato OpenAPI, probes operacionais e CI; ampliar validações de integração e preparar resiliência quando houver provedores externos reais. |
 
 ## Critérios para avançar
 
@@ -34,4 +34,6 @@ Uma fase só deve ser considerada concluída quando:
 
 ## Próxima etapa
 
-A Fase 5 foi concluída com reconciliação sob demanda, sem alterar os registros, com classificação de pendências, divergências e liquidações órfãs. A Fase 6 começou com contrato OpenAPI versionado, health probes sem exposição de detalhes sensíveis e verificação automatizada na CI. A resiliência de integrações será aplicada quando provedores externos forem introduzidos, evitando retentativas artificiais nos adaptadores locais.
+A Fase 6 foi concluída com contrato OpenAPI 3.1 servido pela aplicação, probes de liveness/readiness sem exposição de detalhes sensíveis, endpoint de informações operacionais limitado e CI em Java 21 executando `./mvnw verify`. A suíte final tem 45 testes aprovados. Retentativas e circuit breakers ficam para uma fase com provedores externos reais, evitando resiliência artificial em adaptadores locais.
+
+A próxima evolução deverá priorizar persistência durável e integração com provedores em sandbox, mantendo segredos fora do repositório, os limites modulares e a ausência de custódia ou movimentação de fundos.

@@ -2,7 +2,7 @@
 
 API para receber pagamentos em criptoativos, acompanhar confirmações, calcular valores equivalentes em moeda fiduciária e registrar liquidações.
 
-> **Estado do projeto:** Fase 6 em andamento — contrato OpenAPI, probes de saúde e CI. Os fluxos de cobrança, monitoramento e liquidação continuam simulados; não há custódia nem movimentação de criptoativos.
+> **Estado do projeto:** Fase 6 concluída — contrato OpenAPI, probes de saúde e CI. Os fluxos de cobrança, monitoramento e liquidação continuam simulados; não há custódia nem movimentação de criptoativos.
 
 ## Visão do produto
 
@@ -83,3 +83,11 @@ O projeto já contém endpoints para criar e consultar cobranças, acompanhar co
 Pull requests e atualizações da branch `main` executam `./mvnw verify` via GitHub Actions usando Java 21. A aplicação publica apenas informações operacionais não sensíveis no endpoint Actuator; os registros e relatórios permanecem transitórios e em memória.
 
 Consulte o [ROADMAP](ROADMAP.md) para acompanhar as fases e decisões de evolução.
+
+## Desenvolvido por
+
+João Victor · [GitHub](https://github.com/nevvesdev) · [LinkedIn](https://www.linkedin.com/in/nevvesdev/)
+
+## Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
