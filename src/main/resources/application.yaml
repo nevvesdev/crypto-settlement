@@ -5,6 +5,26 @@ spring:
     problemdetails:
       enabled: true
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Crypto Settlement
+    description: API de pagamentos e liquidação em criptoativos com fluxos simulados.
+    mode: simulation
+
 crypto-settlement:
   simulation:
     btc-brl-rate: ${CRYPTO_SETTLEMENT_SIMULATED_BTC_BRL_RATE:350000.00}

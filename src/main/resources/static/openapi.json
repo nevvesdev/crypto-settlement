@@ -1,0 +1,604 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Crypto Settlement API",
+    "version": "1.0.0",
+    "description": "API para cobrança, acompanhamento, liquidação e reconciliação com criptoativos. Todos os fluxos são simulados: não há cotação de mercado, conexão com blockchain, custódia ou movimentação de fundos."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Execução local"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Cobranças"
+    },
+    {
+      "name": "Liquidações"
+    },
+    {
+      "name": "Reconciliação"
+    },
+    {
+      "name": "Simulação",
+      "description": "Rotas de teste desabilitadas por padrão. Habilite somente em ambiente local controlado."
+    }
+  ],
+  "paths": {
+    "/api/v1/payment-requests": {
+      "post": {
+        "tags": ["Cobranças"],
+        "summary": "Cria uma cobrança simulada",
+        "description": "Calcula o valor BTC com a cotação de referência configurada e gera um código fictício de pagamento.",
+        "operationId": "createPaymentRequest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentRequest"
+              },
+              "example": {
+                "amountBrl": 500.00
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Instrução simulada criada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentInstruction"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          }
+        }
+      }
+    },
+    "/api/v1/payment-requests/{paymentRequestId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PaymentRequestId"
+        }
+      ],
+      "get": {
+        "tags": ["Cobranças"],
+        "summary": "Consulta o monitoramento de uma cobrança",
+        "operationId": "getPaymentMonitoring",
+        "responses": {
+          "200": {
+            "description": "Estado atual do pagamento.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMonitoring"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/payment-requests/{paymentRequestId}/settlement": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PaymentRequestId"
+        }
+      ],
+      "get": {
+        "tags": ["Liquidações"],
+        "summary": "Consulta a liquidação simulada de uma cobrança",
+        "operationId": "getSettlement",
+        "responses": {
+          "200": {
+            "description": "Registro de liquidação simulada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settlement"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliations": {
+      "post": {
+        "tags": ["Reconciliação"],
+        "summary": "Gera relatório de reconciliação",
+        "description": "Compara os dados disponíveis em memória. A execução não altera nem persiste registros.",
+        "operationId": "reconcilePayments",
+        "responses": {
+          "200": {
+            "description": "Relatório gerado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulations/payment-requests/{paymentRequestId}/transactions": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PaymentRequestId"
+        }
+      ],
+      "post": {
+        "tags": ["Simulação"],
+        "summary": "Registra uma transação simulada",
+        "description": "Desabilitada por padrão; habilite somente em ambiente local controlado com CRYPTO_SETTLEMENT_SIMULATION_TRANSACTIONS_ENABLED=true.",
+        "operationId": "registerSimulatedTransaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulatedTransaction"
+              },
+              "example": {
+                "transactionReference": "SIM-TX-123",
+                "amountBtc": 0.00016667
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transação simulada registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMonitoring"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/simulations/payment-requests/{paymentRequestId}/confirmations": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PaymentRequestId"
+        }
+      ],
+      "put": {
+        "tags": ["Simulação"],
+        "summary": "Atualiza as confirmações simuladas",
+        "description": "Desabilitada por padrão; habilite somente em ambiente local controlado com CRYPTO_SETTLEMENT_SIMULATION_TRANSACTIONS_ENABLED=true.",
+        "operationId": "updateSimulatedConfirmations",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulatedConfirmations"
+              },
+              "example": {
+                "confirmations": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmações atualizadas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentMonitoring"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "PaymentRequestId": {
+        "name": "paymentRequestId",
+        "in": "path",
+        "required": true,
+        "description": "Identificador UUID da cobrança.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Requisição inválida.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflito com o estado atual do pagamento.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Recurso não encontrado.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "UnprocessableEntity": {
+        "description": "O valor não pode ser representado com a precisão suportada em BTC.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "CreatePaymentRequest": {
+        "type": "object",
+        "required": ["amountBrl"],
+        "properties": {
+          "amountBrl": {
+            "type": "number",
+            "minimum": 0.01,
+            "multipleOf": 0.01,
+            "description": "Valor solicitado em reais, com até duas casas decimais.",
+            "example": 500.00
+          }
+        }
+      },
+      "PaymentInstruction": {
+        "type": "object",
+        "required": [
+          "paymentRequestId",
+          "amountBrl",
+          "exchangeRateBrlPerBtc",
+          "amountBtc",
+          "paymentCode",
+          "environment",
+          "quoteCapturedAt",
+          "createdAt"
+        ],
+        "properties": {
+          "paymentRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountBrl": {
+            "type": "number",
+            "example": 500.00
+          },
+          "exchangeRateBrlPerBtc": {
+            "type": "number",
+            "example": 3000000.00
+          },
+          "amountBtc": {
+            "type": "number",
+            "description": "Valor instruído em BTC com precisão de oito casas.",
+            "example": 0.00016667
+          },
+          "paymentCode": {
+            "type": "string",
+            "description": "Código fictício; não é endereço de carteira.",
+            "example": "SIM-BTC-..."
+          },
+          "environment": {
+            "type": "string",
+            "const": "SIMULATION"
+          },
+          "quoteCapturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaymentMonitoring": {
+        "type": "object",
+        "required": [
+          "paymentRequestId",
+          "amountBrl",
+          "amountBtc",
+          "status",
+          "amountMatchStatus",
+          "confirmations",
+          "requiredConfirmations"
+        ],
+        "properties": {
+          "paymentRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountBrl": {
+            "type": "number"
+          },
+          "amountBtc": {
+            "type": "number"
+          },
+          "receivedAmountBtc": {
+            "type": ["number", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["AWAITING_PAYMENT", "TRANSACTION_DETECTED", "CONFIRMING", "CONFIRMED"]
+          },
+          "amountMatchStatus": {
+            "type": "string",
+            "enum": ["NOT_RECEIVED", "MATCHED", "UNDERPAID", "OVERPAID"]
+          },
+          "transactionReference": {
+            "type": ["string", "null"]
+          },
+          "confirmations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "requiredConfirmations": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Settlement": {
+        "type": "object",
+        "required": [
+          "settlementId",
+          "paymentRequestId",
+          "transactionReference",
+          "amountBtc",
+          "exchangeRateBrlPerBtc",
+          "quoteCapturedAt",
+          "amountBrl",
+          "status",
+          "settledAt"
+        ],
+        "properties": {
+          "settlementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionReference": {
+            "type": "string"
+          },
+          "amountBtc": {
+            "type": "number"
+          },
+          "exchangeRateBrlPerBtc": {
+            "type": "number"
+          },
+          "quoteCapturedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountBrl": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "const": "SIMULATED"
+          },
+          "settledAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SimulatedTransaction": {
+        "type": "object",
+        "required": ["transactionReference", "amountBtc"],
+        "properties": {
+          "transactionReference": {
+            "type": "string",
+            "pattern": "^SIM-TX-[A-Za-z0-9-]{1,64}$",
+            "example": "SIM-TX-123"
+          },
+          "amountBtc": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "multipleOf": 0.00000001,
+            "example": 0.00016667
+          }
+        }
+      },
+      "SimulatedConfirmations": {
+        "type": "object",
+        "required": ["confirmations"],
+        "properties": {
+          "confirmations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "example": 3
+          }
+        }
+      },
+      "ReconciliationReport": {
+        "type": "object",
+        "required": ["generatedAt", "paymentCount", "settlementCount", "itemCount", "countsByStatus", "items"],
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentCount": {
+            "type": "integer"
+          },
+          "settlementCount": {
+            "type": "integer"
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "countsByStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Contagem de itens por status: PAYMENT_PENDING, CONFIRMATIONS_PENDING, AMOUNT_MISMATCH, SETTLEMENT_MISSING, SETTLEMENT_MISMATCH, RECONCILED e ORPHAN_SETTLEMENT."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationItem"
+            }
+          }
+        }
+      },
+      "ReconciliationItem": {
+        "type": "object",
+        "required": [
+          "paymentRequestId",
+          "settlementId",
+          "transactionReference",
+          "status",
+          "instructedAmountBtc",
+          "receivedAmountBtc",
+          "expectedAmountBrl",
+          "settledAmountBrl",
+          "confirmations",
+          "requiredConfirmations",
+          "detail"
+        ],
+        "properties": {
+          "paymentRequestId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "settlementId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "transactionReference": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PAYMENT_PENDING",
+              "CONFIRMATIONS_PENDING",
+              "AMOUNT_MISMATCH",
+              "SETTLEMENT_MISSING",
+              "SETTLEMENT_MISMATCH",
+              "RECONCILED",
+              "ORPHAN_SETTLEMENT"
+            ]
+          },
+          "instructedAmountBtc": {
+            "type": ["number", "null"]
+          },
+          "receivedAmountBtc": {
+            "type": ["number", "null"]
+          },
+          "expectedAmountBrl": {
+            "type": ["number", "null"]
+          },
+          "settledAmountBrl": {
+            "type": ["number", "null"]
+          },
+          "confirmations": {
+            "type": "integer"
+          },
+          "requiredConfirmations": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        }
+      }
+    }
+  }
+}
