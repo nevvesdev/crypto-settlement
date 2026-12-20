@@ -2,7 +2,7 @@
 
 API para receber pagamentos em criptoativos, acompanhar confirmações, calcular valores equivalentes em moeda fiduciária e registrar liquidações.
 
-> **Estado do projeto:** Fase 5 concluída — reconciliação sob demanda. Os fluxos de cobrança, monitoramento e liquidação continuam simulados; não há custódia nem movimentação de criptoativos.
+> **Estado do projeto:** Fase 6 em andamento — contrato OpenAPI, probes de saúde e CI. Os fluxos de cobrança, monitoramento e liquidação continuam simulados; não há custódia nem movimentação de criptoativos.
 
 ## Visão do produto
 
@@ -56,7 +56,9 @@ Os endpoints para simular transações são desabilitados por padrão. Em ambien
 
 Execute a reconciliação sob demanda com `POST /api/v1/reconciliations`. O relatório classifica cobranças e liquidações, sem alterar os registros.
 
-O contrato, exemplos e regras de arredondamento, monitoramento e liquidação simulada estão em [Cobrança e instrução simulada](docs/payment-requests.md).
+A especificação OpenAPI 3.1 está em [`/openapi.json`](src/main/resources/static/openapi.json) e é servida pela aplicação em `GET /openapi.json`. Ela pode ser importada em ferramentas compatíveis com OpenAPI para explorar os endpoints e exemplos. As rotas de simulação constam no contrato, mas ficam desabilitadas por padrão.
+
+O contrato, exemplos e regras de arredondamento, monitoramento e liquidação simulada estão em [Cobrança e instrução simulada](docs/payment-requests.md). Os probes de execução estão disponíveis em `/actuator/health/liveness` e `/actuator/health/readiness`; somente `health` e `info` são expostos pelo Actuator.
 
 ## Executar e testar
 
@@ -66,7 +68,7 @@ Na raiz do projeto:
 ./mvnw spring-boot:run
 ```
 
-Para executar os testes unitários, de API e de arquitetura:
+Para executar testes unitários, de API e de arquitetura:
 
 ```bash
 ./mvnw test
@@ -77,5 +79,7 @@ No Windows, use `mvnw.cmd` no lugar de `./mvnw`.
 ## Estado atual
 
 O projeto já contém endpoints para criar e consultar cobranças, acompanhar confirmações simuladas e consultar liquidações simuladas, além do relatório de reconciliação sob demanda. O estado é mantido em memória; não há banco de dados, integração com cotação de mercado ou conexão com blockchain.
+
+Pull requests e atualizações da branch `main` executam `./mvnw verify` via GitHub Actions usando Java 21. A aplicação publica apenas informações operacionais não sensíveis no endpoint Actuator; os registros e relatórios permanecem transitórios e em memória.
 
 Consulte o [ROADMAP](ROADMAP.md) para acompanhar as fases e decisões de evolução.
